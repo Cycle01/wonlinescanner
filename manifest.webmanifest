@@ -1,0 +1,22 @@
+{
+  "name": "Wonline Scanner",
+  "short_name": "Wonline",
+  "description": "Scan documents in your browser: edge detection, clean-up filters, text recognition, signatures and PDF export. Private and offline-ready.",
+  "id": "./",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F2EFE8",
+  "theme_color": "#F2EFE8",
+  "categories": ["productivity", "utilities", "business"],
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scan a document", "short_name": "Scan", "url": "./#/scan" }
+  ]
+}
