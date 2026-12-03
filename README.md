@@ -6,6 +6,8 @@ A free document scanner that runs entirely in your browser. Point your phone or 
 
 Nothing is uploaded. There's no account and no server: every photo is processed on your device and kept in your browser's storage.
 
+It looks like a darkroom bench: your scans sit on a contact sheet with frame numbers, the newest one is ringed in grease pencil, and the pages themselves stay paper-white.
+
 ## What it does
 
 **Scan**

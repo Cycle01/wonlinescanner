@@ -100,7 +100,7 @@ async function render() {
   S.routeName = r.name;
   document.body.dataset.view = r.name;
   const dark = ['scan', 'review', 'viewer', 'idphoto'].includes(r.name);
-  $('meta[name="theme-color"]').setAttribute('content', dark ? '#0E0E0C' : '#F2EFE8');
+  $('meta[name="theme-color"]').setAttribute('content', dark ? '#0B0908' : '#14110E');
   window.scrollTo(0, 0);
   try {
     if (r.name === 'home') await viewHome(seq);
@@ -318,7 +318,7 @@ async function viewHome(seq) {
             <button data-sort="name" class="${S.sort === 'name' ? 'on' : ''}">A–Z</button>
           </div>
         </div>
-        <ul class="doc-grid" id="doc-grid"></ul>` : emptyState()}
+        <div class="contact"><ul class="doc-grid" id="doc-grid"></ul></div>` : emptyState()}
     </main>
     ${dock()}
   </div>`;
@@ -363,11 +363,14 @@ async function renderGrid() {
     grid.innerHTML = `<li class="no-results"><span class="display-s">Nothing here.</span><span class="ital">No document mentions “${esc(S.search)}”</span></li>`;
     return;
   }
-  grid.innerHTML = list.map((d) => {
+  // the latest scan gets ringed on the contact sheet
+  const newest = S.docs.reduce((a, d) => (!a || d.updated > a.updated ? d : a), null);
+  grid.innerHTML = list.map((d, i) => {
     const n = d.pageIds.length;
     const hit = q && !d.name.toLowerCase().includes(q) ? `<span class="hit tape red">In the text</span>` : '';
-    return `<li class="doc" data-id="${d.id}">
+    return `<li class="doc${d === newest ? ' newest' : ''}" data-id="${d.id}">
       <a class="doc-link" href="#/doc/${d.id}" data-nav aria-label="${esc(d.name)}">
+        <span class="edge" aria-hidden="true"><span>${pad2(i + 1)}</span><span>${pad2(i + 1)}A</span></span>
         <span class="stack" data-n="${Math.min(n, 3)}"><span class="marks"></span><img alt="" data-cover="${d.pageIds[0] || ''}" draggable="false">${n > 1 ? CLIP : ''}${hit}</span>
       </a>
       <div class="doc-info">

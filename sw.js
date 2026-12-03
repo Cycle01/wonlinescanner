@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached on install; fonts and the text engine are
 // cached the first time they're fetched. Bump VERSION whenever app files change.
-const VERSION = 'wonline-v2';
+const VERSION = 'wonline-v3';
 const SHELL = [
   './',
   'index.html',
