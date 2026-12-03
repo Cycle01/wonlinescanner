@@ -54,11 +54,27 @@ const STAGES = {
   'recognizing text': 'Reading',
 };
 
+/** Word boxes in reading order, each tagged with the text line it belongs to. */
+function collectWords(data) {
+  const out = [];
+  let line = 0;
+  const take = (ws) => {
+    for (const w of ws || []) {
+      const t = (w.text || '').trim();
+      if (t && w.bbox) out.push({ text: t, x0: w.bbox.x0, y0: w.bbox.y0, x1: w.bbox.x1, y1: w.bbox.y1, line });
+    }
+    line++;
+  };
+  for (const b of data.blocks || []) for (const p of b.paragraphs || []) for (const l of p.lines || []) take(l.words);
+  if (!out.length) for (const l of data.lines || []) take(l.words);
+  return out;
+}
+
 /**
  * images: Blob[]; onProgress({ label, progress (0..1), page, pages })
- * Returns an array of strings, one per image.
+ * Returns one string per image, or { text, words } per image when opts.words is set.
  */
-export async function recognize(images, lang, onProgress = () => {}) {
+export async function recognize(images, lang, onProgress = () => {}, opts = {}) {
   const T = await loadEngine();
   const pages = images.length;
   let page = 0;
@@ -73,8 +89,9 @@ export async function recognize(images, lang, onProgress = () => {}) {
   const out = [];
   for (page = 0; page < pages; page++) {
     onProgress({ label: 'Reading', progress: 0, page, pages, status: 'recognizing text' });
-    const { data } = await worker.recognize(images[page]);
-    out.push((data.text || '').replace(/\n{3,}/g, '\n\n').trim());
+    const { data } = await worker.recognize(images[page], {}, opts.words ? { text: true, blocks: true } : undefined);
+    const text = (data.text || '').replace(/\n{3,}/g, '\n\n').trim();
+    out.push(opts.words ? { text, words: collectWords(data) } : text);
   }
   return out;
 }

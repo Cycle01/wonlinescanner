@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached on install; fonts and the text engine are
 // cached the first time they're fetched. Bump VERSION whenever app files change.
-const VERSION = 'wonline-v1';
+const VERSION = 'wonline-v2';
 const SHELL = [
   './',
   'index.html',
@@ -19,13 +19,17 @@ const SHELL = [
   'js/camera.js',
   'js/signature.js',
   'js/ocr.js',
+  'js/crypt.js',
+  'js/office.js',
+  'js/pdfin.js',
+  'js/idphoto.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-180.png',
 ];
 const RUNTIME = 'wonline-runtime';
-const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
+const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'storage.googleapis.com'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

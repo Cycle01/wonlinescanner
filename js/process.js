@@ -1,7 +1,7 @@
 // The page pipeline: original photo -> flattened -> rotated -> filtered -> signed.
 import { blobToCanvas, canvasToBlob, fitCanvas, makeCanvas, rctx, release, decodeBlob } from './util.js';
 import { warp, rotate } from './warp.js';
-import { applyFilter } from './filters.js';
+import { applyFilter, paperFill } from './filters.js';
 
 export const ORIGINAL_MAX = 2800;  // what we keep of the camera photo
 export const PAGE_MAX = 2200;      // long side of a finished page
@@ -51,14 +51,67 @@ export async function drawOverlays(canvas, overlays = []) {
   return canvas;
 }
 
-/** Run the full pipeline on a source canvas (original or preview). Consumes nothing. */
-export async function renderFrom(source, page, maxDim) {
-  const flat = warp(source, page.corners, maxDim);
-  const turned = rotate(flat, page.rotation || 0);
-  if (turned !== flat) release(flat);
+/** Book spreads: keep one half of a flattened spread. split = { at (0..1), part (0 | 1) } */
+export function splitHalf(flat, split) {
+  const across = flat.width >= flat.height; // pages side by side
+  const len = across ? flat.width : flat.height;
+  const cut = Math.round(len * split.at);
+  const from = split.part ? cut : 0;
+  const size = Math.max(1, (split.part ? len : cut) - from);
+  const out = across ? makeCanvas(size, flat.height) : makeCanvas(flat.width, size);
+  const ctx = out.getContext('2d');
+  if (across) ctx.drawImage(flat, from, 0, size, flat.height, 0, 0, size, flat.height);
+  else ctx.drawImage(flat, 0, from, flat.width, size, 0, 0, flat.width, size);
+  return out;
+}
+
+/** Where a book's two pages meet: a shadowed stripe near the middle, else the middle. */
+export function findGutter(flat) {
+  const small = fitCanvas(flat, flat.width, flat.height, 360);
+  const w = small.width, h = small.height;
+  const d = rctx(small).getImageData(0, 0, w, h).data;
+  release(small);
+  const across = w >= h;
+  const len = across ? w : h, other = across ? h : w;
+  const prof = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    let s = 0, n = 0;
+    for (let j = Math.floor(other * 0.08); j < other * 0.92; j++) {
+      const k = (across ? j * w + i : i * w + j) * 4;
+      s += 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2]; n++;
+    }
+    prof[i] = s / n;
+  }
+  const lo = Math.floor(len * 0.38), hi = Math.ceil(len * 0.62);
+  const vals = [];
+  let best = -1, bv = Infinity;
+  for (let i = lo; i <= hi; i++) {
+    let s = 0;
+    for (let k = -2; k <= 2; k++) s += prof[Math.min(len - 1, Math.max(0, i + k))];
+    const v = s / 5;
+    vals.push(v);
+    if (v < bv) { bv = v; best = i; }
+  }
+  vals.sort((a, b) => a - b);
+  const p75 = vals[Math.floor(vals.length * 0.75)];
+  return best > 0 && bv < p75 - 14 ? best / len : 0.5;
+}
+
+/** Everything after flattening: split, rotate, filter, erase, overlays. Consumes flat. */
+export async function finishPage(flat, page) {
+  let c = flat;
+  if (page.split) { const half = splitHalf(c, page.split); release(c); c = half; }
+  const turned = rotate(c, page.rotation || 0);
+  if (turned !== c) release(c);
   applyFilter(turned, page.filter, page.adjust);
+  if (page.erase && page.erase.length) paperFill(turned, page.erase);
   await drawOverlays(turned, page.overlays);
   return turned;
+}
+
+/** Run the full pipeline on a source canvas (original or preview). Consumes nothing. */
+export async function renderFrom(source, page, maxDim) {
+  return finishPage(warp(source, page.corners, maxDim), page);
 }
 
 /** Full-quality render from the stored original. Returns blobs ready for the DB. */

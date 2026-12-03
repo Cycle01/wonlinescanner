@@ -8,20 +8,42 @@ Nothing is uploaded. There's no account and no server: every photo is processed 
 
 ## What it does
 
+**Scan**
+
 - **Camera scanning** with live edge detection, auto-capture when the page holds still, single or batch mode, and the flash on phones that have one
-- **Import** photos from the gallery, by drag-and-drop or by pasting
+- **Scan modes**: Document, Book (one spread becomes two pages, split at the spine), ID card (front, then back, on one page), Whiteboard (glare out, marker bold) and Slides & screens (straight, sharp, vivid)
 - **Crop and straighten**: drag the corners or edges (a magnifier shows the detail), or snap back to the detected page
-- **Clean-up filters**: Clean, Bright, Gray and B&W, plus brightness and contrast. Shadows and uneven light are evened out.
-- **Multi-page documents**: add pages, drag to reorder, rotate, re-crop and delete
-- **Export** to PDF (fit to scan, A4 or Letter, with optional margins), JPG or a zip of JPGs, at three quality levels, with an optional watermark
-- **ID card layout**: front and back on one page at real card size
-- **Text recognition (OCR)** in 20 languages, then copy the text or save it as .txt. Recognised text also becomes searchable on the home screen.
+- **Clean-up filters**: Clean, Bright, Gray, B&W, Board and Vivid, plus brightness and contrast, and a switch that lifts coloured pen and highlighter off the page
+- **ID photos** at passport and visa sizes (35 × 45 mm, 2 × 2 in, 33 × 48 mm, 50 × 70 mm), with an optional plain background, as one photo, a 4 × 6 in print or an A4 sheet
+
+**Import**
+
+- **Photos** from the gallery, by drag-and-drop or by pasting
+- **PDF files** become editable documents, text included. Password-protected PDFs ask for the password.
+
+**Convert**
+
+- **PDF** (fit to scan, A4 or Letter, optional margins, optional password), **JPG** or a zip of JPGs, and a **long image** with every page in one strip
+- **Word**, **Excel** and **PowerPoint**: the text is read off the pages and laid out as paragraphs, table cells or one slide per page
+
+**Edit**
+
+- **Multi-page documents**: add pages, drag to reorder, rotate, re-crop, delete, select several to export, extract or delete
+- **Merge** documents, **extract** pages into a new one
 - **Signatures**: draw one, save it for next time, then place and resize it on any page
+- **Watermark**, **timestamp** (the date on every page, in the corner you pick), **eraser** (brush away smudges and notes) and **remove ink marks**
+- **Text recognition (OCR)** in 20 languages, then copy it, save it as .txt or translate it. Recognised text also becomes searchable on the home screen.
 - **Installable and offline**: add it to your home screen and it works without a connection after the first visit
 
 ## Privacy
 
-Photos never leave the device. The only network requests are for the web fonts and, the first time you use text recognition, the [Tesseract.js](https://github.com/naptha/tesseract.js) engine and the language data. Both are then cached for offline use.
+Photos never leave the device. The app downloads a few libraries the first time a feature needs them, then caches them for offline use:
+
+- [Tesseract.js](https://github.com/naptha/tesseract.js) and its language data, for text recognition
+- [pdf.js](https://github.com/mozilla/pdf.js), for opening PDF files
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe)'s selfie segmenter, for the ID photo background
+
+Translation uses the browser's own on-device translator where there is one. Where there isn't, the text is copied to your clipboard and Google Translate opens for you to paste it in; the text is never put in a link.
 
 Clearing your browser's site data deletes your documents, so export anything you want to keep.
 
@@ -42,8 +64,13 @@ Then open http://localhost:5179. The camera needs either `localhost` or HTTPS.
 | `js/app.js` | Screens, routing, sheets and every user action |
 | `js/detect.js` | Finds the page in a photo using paper masks, hysteresis edges, a convex hull and line fitting along each side |
 | `js/warp.js` | Perspective correction (homography plus bilinear sampling) and rotation |
-| `js/filters.js` | Paper-colour background estimate, shading removal, tone curves and threshold |
-| `js/pdf.js` | A small PDF writer (JPEG pages) and a zip writer, with no dependencies |
+| `js/filters.js` | Paper-colour background estimate, shading removal, tone curves, threshold, ink removal and the eraser fill |
+| `js/process.js` | The page pipeline: flatten, split book spreads, rotate, filter, erase, overlays |
+| `js/pdf.js` | A small PDF writer (JPEG pages, optional AES encryption) and a zip writer, with no dependencies |
+| `js/crypt.js` | The PDF password handler: AES-128, with the MD5 and RC4 steps its key derivation needs |
+| `js/pdfin.js` | Opens PDF files with pdf.js, page images and text positions |
+| `js/office.js` | Writes .docx, .xlsx and .pptx files |
+| `js/idphoto.js` | ID photo sizes, background separation and print sheets |
 | `js/camera.js` | Camera stream, live outline, stability detection for auto-capture |
 | `js/crop.js` | The corner editor with magnifier |
 | `js/ocr.js` | Loads Tesseract.js on demand |
