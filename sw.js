@@ -1,6 +1,6 @@
 // Offline support: the app shell is cached on install; fonts and the text engine are
 // cached the first time they're fetched. Bump VERSION whenever app files change.
-const VERSION = 'wonline-v3';
+const VERSION = 'wonline-v4';
 const SHELL = [
   './',
   'index.html',
@@ -32,7 +32,10 @@ const RUNTIME = 'wonline-runtime';
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'storage.googleapis.com'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // 'reload' skips the browser's HTTP cache, so a new version never mixes in stale modules
+  e.waitUntil(caches.open(VERSION)
+    .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

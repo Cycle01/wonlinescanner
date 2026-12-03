@@ -6,6 +6,8 @@ A free document scanner that runs entirely in your browser. Point your phone or 
 
 Nothing is uploaded. There's no account and no server: every photo is processed on your device and kept in your browser's storage.
 
+It's free and open source under the [MIT licence](LICENSE): use it, read it, change it, or host your own copy.
+
 It looks like a darkroom bench: your scans sit on a contact sheet with frame numbers, the newest one is ringed in grease pencil, and the pages themselves stay paper-white.
 
 ## What it does
@@ -79,6 +81,21 @@ Then open http://localhost:5179. The camera needs either `localhost` or HTTPS.
 | `js/db.js` | IndexedDB storage for documents and pages |
 | `sw.js` | Offline cache |
 
+## Contributing
+
+Bug reports, ideas and pull requests are welcome.
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/Cycle01/wonlinescanner/issues). For a scanning problem, say which browser and phone you used, and attach a photo of the page if you can share it.
+- **Want to change something?** Fork the repo, run it locally (see above), and open a pull request that explains what changed and why.
+- **A few house rules:** keep it free of build steps and servers, and never send a user's photos or text anywhere. New libraries should load only when a feature first needs them, and must be added to `RUNTIME_HOSTS` in `sw.js` so they work offline.
+- **Changing an app file?** Bump `VERSION` in `sw.js`, so installed copies pick up the update, and list any new module in its `SHELL`.
+
+## Hosting your own copy
+
+Fork the repo, then turn on GitHub Pages for it (Settings → Pages → deploy from the `main` branch, root folder). Any other static host works too: upload the folder as it is.
+
 ## Licence
 
-MIT
+[MIT](LICENSE). Use it, copy it, change it and share it, for free or commercially; just keep the licence notice with the code.
+
+The libraries it downloads on demand (Tesseract.js, pdf.js, MediaPipe) are Apache-2.0, and the fonts (Newsreader, Hanken Grotesk) are under the SIL Open Font License, served by Google Fonts.

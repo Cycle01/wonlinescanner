@@ -319,6 +319,7 @@ async function viewHome(seq) {
           </div>
         </div>
         <div class="contact"><ul class="doc-grid" id="doc-grid"></ul></div>` : emptyState()}
+      ${colophon()}
     </main>
     ${dock()}
   </div>`;
@@ -344,12 +345,19 @@ function emptyState() {
     <h2 class="display-s">Nothing in the <em>drawer.</em></h2>
     <p>Scan a receipt, a contract, a page of notes. Pages get straightened, cleaned up and kept right here in your browser. Nothing is uploaded, ever.</p>
     <ul class="tags">
-      ${['Edge detection', 'Book & ID modes', 'Clean-up filters', 'PDF, Word, Excel', 'Text & translation', 'Signatures', 'Works offline']
-        .map((t, i) => `<li><span class="tape${i === 3 ? ' red' : i === 5 ? ' manila' : ''}">${esc(t)}</span></li>`).join('')}
+      ${['Edge detection', 'Book & ID modes', 'Clean-up filters', 'PDF, Word, Excel', 'Text & translation', 'Signatures', 'Works offline', 'Open source']
+        .map((t, i) => `<li><span class="tape${i === 3 ? ' red' : i === 5 ? ' manila' : i === 7 ? ' amber' : ''}">${esc(t)}</span></li>`).join('')}
     </ul>
     <p class="drop-hint ital">or drop images and PDFs anywhere on this page</p>
   </section>`;
 }
+
+/** Foot of the home and tools screens, printed like the edge markings on a strip of film. */
+const colophon = () => `<footer class="colophon">
+  <p class="film-edge" aria-hidden="true"><span>Wonline</span><span>▸ Open source</span><span>▸ MIT</span></p>
+  <p class="ital">Free to use, free to copy. The whole app is open source under the MIT licence: read how it works, report a bug or run your own copy.</p>
+  <a class="code-link" href="${REPO_URL}" target="_blank" rel="noopener">${icon('code')}<span>Read the code on GitHub</span></a>
+</footer>`;
 
 async function renderGrid() {
   const grid = $('#doc-grid');
@@ -2192,6 +2200,7 @@ function viewTools() {
           <span class="tc-top"><span class="tc-icon">${icon(ic)}</span><span class="tc-no ital">${pad2(++k)}</span></span>
           <b>${nm}</b><span class="ital">${hint}</span></button></li>`).join('')}</ul>
       </section>`).join('')}
+      ${colophon()}
     </main>
     ${dock(true)}
   </div>`;
@@ -2804,7 +2813,9 @@ async function openAbout() {
     <div class="note">${icon('lock')}<div><strong>Private by design.</strong> There’s no account and no server. Every photo is processed on this device and saved in this browser’s storage. Clearing your browser’s site data deletes them.${storage ? `<span class="ital">${storage}</span>` : ''}</div></div>
     ${standalone ? '' : `<div class="note">${icon('install')}<div><strong>Use it like an app.</strong> ${ios ? 'In Safari, tap Share, then “Add to Home Screen”.' : S.installEvt ? 'Install it for a full-screen scanner that also works offline.' : 'Use your browser’s “Install app” or “Add to Home screen” option.'}
       ${S.installEvt ? `<button class="btn ghost sm" data-act="install">${icon('install')}<span>Install</span></button>` : ''}</div></div>`}
-    <p class="fine">Text recognition by <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>, PDF reading by <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noopener">pdf.js</a>, background removal by <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe</a> (all Apache-2.0), each downloaded only when first used. Open source on <a href="${REPO_URL}" target="_blank" rel="noopener">GitHub</a>.</p>
+    <div class="note">${icon('code')}<div><strong>Open source.</strong> Every line of Wonline Scanner is public under the MIT licence. Read how it works, report a bug, suggest a feature, or host your own copy.
+      <a class="btn ghost sm" href="${REPO_URL}" target="_blank" rel="noopener">${icon('code')}<span>View the code</span></a></div></div>
+    <p class="fine">Text recognition by <a href="https://github.com/naptha/tesseract.js" target="_blank" rel="noopener">Tesseract.js</a>, PDF reading by <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noopener">pdf.js</a>, background removal by <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe</a> (all Apache-2.0), each downloaded only when first used.</p>
   `), { cls: 'about-sheet' });
 }
 
